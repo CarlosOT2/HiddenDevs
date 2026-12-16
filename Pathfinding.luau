@@ -184,7 +184,7 @@ local function PushAwayFromWalls(position: Vector3)
 		end
 	end
 
-	-- Limit the push so a waypoint in a narrow spot isnt thrown far from real path
+	-- Limit the push so waypoints in narrow spaces dont get pushed too far from the original path
 	if push.Magnitude > MAX_PUSH then
 		push = push.Unit * MAX_PUSH
 	end
