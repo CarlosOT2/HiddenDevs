@@ -33,7 +33,7 @@ local HUNT_MAX_SPEED = 50 -- walk speed limit while hunting
 local HUNT_ACCELERATION = 1 -- studs/s gained per second while hunting
 
 -- Debug
-local ShowPath = true -- draw the current path waypoints in the workspace
+local ShowPath = true -- show path waypoints in the workspace
 
 local Monster = script.Parent
 local MonsterHumanoid = Monster:WaitForChild("Humanoid")
