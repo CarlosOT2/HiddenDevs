@@ -70,7 +70,7 @@ local PathParams = {
 -- Ray Params
 local RayParams = RaycastParams.new()
 RayParams.FilterType = Enum.RaycastFilterType.Exclude
-RayParams.RespectCanCollide = true -- rays pass through CanCollide = false parts (triggers, invisible zones)
+RayParams.RespectCanCollide = true -- rays pass through CanCollide = false parts (invisible zones, etc...)
 
 -- Precomputed so sin/cos isnt redone on every PushAwayFromWalls call
 local RayDirections = {}
@@ -85,7 +85,7 @@ local Destination: BasePart
 --------------------------------------------------------
 -- Local Helper Functions
 -- Horizontal only, so height differences (stairs, jumping players) dont affect "reached" or "moved" checks
-local function GetHorizontalDistance(a: Vector3, b: Vector3)
+local function GetHorizontalDistance(a: Vector3, b: Vector3): number
 	return (Vector3.new(a.X, 0, a.Z) - Vector3.new(b.X, 0, b.Z)).Magnitude
 end
 -- The "reached" radius grows with WalkSpeed: a fast monster slides in turns
@@ -114,7 +114,7 @@ end
 local function GetCurrentDestination(): BasePart?
 	return GetDestination() or PatrolPoints[PatrolIndex]
 end
-local function ShouldRecalculatePath(lastPosition)
+local function ShouldRecalculatePath(lastPosition): boolean
 	-- a respawned player has a new HumanoidRootPart
 	-- It skips the cooldown on purpose, a different target must be reacted to immediately
 	if GetCurrentDestination() ~= Destination then return true end
@@ -165,7 +165,7 @@ local function CheckPatrolArrival()
 	NextPatrolPoint()
 end
 -- Changes a position away from nearby walls using rays around it
-local function PushAwayFromWalls(position: Vector3)
+local function PushAwayFromWalls(position: Vector3): Vector3
 	-- Rays start at RAY_HEIGHT so they hit walls instead of floor
 	local origin = position + Vector3.yAxis * RAY_HEIGHT
 	local push = Vector3.zero
@@ -193,7 +193,7 @@ local function PushAwayFromWalls(position: Vector3)
 end
 
 -- Returns pushed waypoint only if the change is safe (no wall in betwee)
-local function GetSafeWaypoint(waypoint: PathWaypoint)
+local function GetSafeWaypoint(waypoint: PathWaypoint): Vector3
 	local original = waypoint.Position
 
 	local adjusted = PushAwayFromWalls(original)
@@ -213,7 +213,7 @@ local function GetSafeWaypoint(waypoint: PathWaypoint)
 	return Vector3.new(adjusted.X, original.Y, adjusted.Z)
 end
 -- Skips nearby waypoints so the monster doesnt move toward points it has reached
-local function GetStartIndex(points)
+local function GetStartIndex(points): number
 	local reach = GetReachDistance()
 
 	-- Starts from waypoint 2 because waypoint 1 it represents the monster starting position
@@ -309,7 +309,7 @@ while true do
 	local model = Target.Parent
 	local ignore = (model and model:FindFirstChildOfClass("Humanoid")) and model or Target
 	RayParams.FilterDescendantsInstances = { Monster, ignore, VisualFolder }
-	
+
 	-- Keep moving toward the target while the path computes. Without this, the previous MoveTo
 	-- (an old waypoint) stays active and a fast monster overshoots it and circles around it.
 	MonsterHumanoid:MoveTo(Destination.Position)
