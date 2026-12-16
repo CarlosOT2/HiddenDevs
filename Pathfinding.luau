@@ -40,8 +40,8 @@ local MonsterHumanoid = Monster:WaitForChild("Humanoid")
 local MonsterHRP = Monster:WaitForChild("HumanoidRootPart")
 local TargetValue = Monster:WaitForChild("TargetBasePart") :: ObjectValue 
 MonsterHumanoid.WalkSpeed = PATROL_SPEED
--- Roblox auto-assigns network ownership to the nearest player, which makes the monster stutter and desync
--- from the server pathfinding. nil keeps it on the server.
+-- Roblox auto-assigns network ownership to nearest player, which makes the monster stutter and desync,
+-- nil keeps it on the server.
 MonsterHRP:SetNetworkOwner(nil)
 
 -- Path Visualization
@@ -115,7 +115,7 @@ local function GetCurrentDestination(): BasePart?
 	return GetDestination() or PatrolPoints[PatrolIndex]
 end
 local function ShouldRecalculatePath(lastPosition)
-	-- Compared by reference: a respawned player has a new HumanoidRootPart
+	-- a respawned player has a new HumanoidRootPart
 	-- It skips the cooldown on purpose, a different target must be reacted to immediately
 	if GetCurrentDestination() ~= Destination then return true end
 	if os.clock() - PathStartTime < REPATH_COOLDOWN then return false end
@@ -177,7 +177,7 @@ local function PushAwayFromWalls(position: Vector3)
 			-- The closer the wall, the stronger the push
 			local penetration = WALL_CLEARANCE - (result.Position - origin).Magnitude
 			local normal = Vector3.new(result.Normal.X, 0, result.Normal.Z)
-			-- A near-zero normal (ray hit a floor or ceiling) cant be normalized, so .Unit would give NaN
+			-- A near-zero normal (ray hit a floor) cant be normalized, so .Unit would give NaN
 			if normal.Magnitude > 0.01 then
 				push += normal.Unit * penetration
 			end
@@ -216,7 +216,7 @@ end
 local function GetStartIndex(points)
 	local reach = GetReachDistance()
 
-	-- Starts from waypoint 2 because waypoint 1 represents the monster starting position
+	-- Starts from waypoint 2 because waypoint 1 it represents the monster starting position
 	for i = 2, #points - 1 do
 		local distance = GetHorizontalDistance(MonsterHRP.Position, points[i])
 
@@ -281,7 +281,7 @@ task.spawn(function()
 	while MonsterHRP.Parent do -- stops by itself when the monster is destroyed
 		local dt = task.wait(0.1) -- task.wait returns the real time waited, so the increase stays accurate
 
-		-- Checks TargetValue instead of the character, so respawning targets dont stops the hunt
+		-- Checks TargetValue instead of character, so respawning targets dont stops the hunt
 		if TargetValue.Value then
 			local speed = hunting and MonsterHumanoid.WalkSpeed + HUNT_ACCELERATION * dt or HUNT_START_SPEED
 			MonsterHumanoid.WalkSpeed = math.min(speed, HUNT_MAX_SPEED)
@@ -338,7 +338,7 @@ while true do
 
 	DrawWaypoints(safeWaypoints)
 
-	-- Snapshot of where the target was when this path was made, used to know when it has moved too far
+	-- Snapshot position of the target was when this path was calculated, used to know when it has moved too far
 	local pathDestination = Destination.Position
 	PathStartTime = os.clock()
 
